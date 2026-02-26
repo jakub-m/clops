@@ -36,12 +36,13 @@ fn default_claude_settings() -> PathBuf {
     PathBuf::from(".claude/settings.local.json")
 }
 
-fn main() {
+#[tokio::main]
+async fn main() {
     let cli = Cli::parse();
 
     match cli.command {
         Command::Notify {} => command::notify::run(),
-        Command::Listen { on_conflict } => command::listen::run(on_conflict),
+        Command::Listen { on_conflict } => command::listen::run(on_conflict).await,
         Command::Ps => {}
         Command::Install { claude_settings } => command::install::run(&claude_settings),
     }
