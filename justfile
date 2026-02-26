@@ -6,3 +6,9 @@ test:
 
 build:
     cargo build --workspace
+
+listen:
+  cargo run -- listen
+
+notify:
+  echo '{}' | cargo run -- notify

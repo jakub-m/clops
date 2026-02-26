@@ -22,6 +22,8 @@ enum Command {
     },
     /// List what's happening.
     Ps,
+    /// Install cloudbar hooks for Claude (globally).
+    Install,
 }
 
 fn main() {
@@ -31,5 +33,6 @@ fn main() {
         Command::Notify {} => command::notify::run(),
         Command::Listen { on_conflict } => command::listen::run(on_conflict),
         Command::Ps => {}
+        Command::Install => {}
     }
 }
