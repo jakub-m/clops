@@ -369,4 +369,48 @@ impl HookInput {
     pub fn from_str(s: &str) -> Result<Self, serde_json::Error> {
         serde_json::from_str(s)
     }
+
+    pub fn session_id(&self) -> &str {
+        match self {
+            Self::SessionStart(h) => &h.common.session_id,
+            Self::UserPromptSubmit(h) => &h.common.session_id,
+            Self::PreToolUse(h) => &h.common.session_id,
+            Self::PermissionRequest(h) => &h.common.session_id,
+            Self::PostToolUse(h) => &h.common.session_id,
+            Self::PostToolUseFailure(h) => &h.common.session_id,
+            Self::Notification(h) => &h.common.session_id,
+            Self::SubagentStart(h) => &h.common.session_id,
+            Self::SubagentStop(h) => &h.common.session_id,
+            Self::Stop(h) => &h.common.session_id,
+            Self::TeammateIdle(h) => &h.common.session_id,
+            Self::TaskCompleted(h) => &h.common.session_id,
+            Self::ConfigChange(h) => &h.common.session_id,
+            Self::WorktreeCreate(h) => &h.common.session_id,
+            Self::WorktreeRemove(h) => &h.common.session_id,
+            Self::PreCompact(h) => &h.common.session_id,
+            Self::SessionEnd(h) => &h.common.session_id,
+        }
+    }
+
+    pub fn event_name(&self) -> &'static str {
+        match self {
+            Self::SessionStart(_) => "SessionStart",
+            Self::UserPromptSubmit(_) => "UserPromptSubmit",
+            Self::PreToolUse(_) => "PreToolUse",
+            Self::PermissionRequest(_) => "PermissionRequest",
+            Self::PostToolUse(_) => "PostToolUse",
+            Self::PostToolUseFailure(_) => "PostToolUseFailure",
+            Self::Notification(_) => "Notification",
+            Self::SubagentStart(_) => "SubagentStart",
+            Self::SubagentStop(_) => "SubagentStop",
+            Self::Stop(_) => "Stop",
+            Self::TeammateIdle(_) => "TeammateIdle",
+            Self::TaskCompleted(_) => "TaskCompleted",
+            Self::ConfigChange(_) => "ConfigChange",
+            Self::WorktreeCreate(_) => "WorktreeCreate",
+            Self::WorktreeRemove(_) => "WorktreeRemove",
+            Self::PreCompact(_) => "PreCompact",
+            Self::SessionEnd(_) => "SessionEnd",
+        }
+    }
 }
