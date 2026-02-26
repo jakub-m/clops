@@ -63,6 +63,44 @@ async fn handle_ps(State(sessions): State<Sessions>) -> String {
     out
 }
 
+fn session_xbar_status(entries: &[SessionEntry]) -> String {
+    let last_event = entries.last().map(|e| e.event_name).unwrap_or("");
+
+    // Base character from last event
+    let base = match last_event {
+        "Stop" => 'S',
+        "PermissionRequest" => 'P',
+        _ => '_',
+    };
+
+    let mut status = String::new();
+    status.push(base);
+
+    // If last event is Notification, add N
+    if last_event == "Notification" {
+        status.push('N');
+    }
+
+    // Count active subagents (starts minus stops, min 0)
+    let starts = entries.iter().filter(|e| e.event_name == "SubagentStart").count();
+    let stops = entries.iter().filter(|e| e.event_name == "SubagentStop").count();
+    let active = starts.saturating_sub(stops);
+    for _ in 0..active {
+        status.push('A');
+    }
+
+    status
+}
+
+async fn handle_xbar(State(sessions): State<Sessions>) -> String {
+    let sessions = sessions.lock().unwrap();
+    if sessions.is_empty() {
+        return String::new();
+    }
+    let statuses: Vec<String> = sessions.values().map(|entries| session_xbar_status(entries)).collect();
+    statuses.join(" ")
+}
+
 #[derive(Clone, ValueEnum)]
 pub enum SocketExists {
     /// Replace socket.
@@ -92,6 +130,7 @@ pub async fn run(on_socket_exists: SocketExists, port: u16) {
 
     let app = Router::new()
         .route("/ps", get(handle_ps))
+        .route("/xbar", get(handle_xbar))
         .with_state(sessions.clone());
     let addr = SocketAddr::from(([127, 0, 0, 1], port));
     let tcp_listener = TcpListener::bind(addr)

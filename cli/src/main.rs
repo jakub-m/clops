@@ -33,6 +33,12 @@ enum Command {
         #[arg(short = 's', long = "claude-settings", default_value_os_t = default_claude_settings())]
         claude_settings: PathBuf,
     },
+    /// Print xbar/swiftbar status line.
+    Xbar {
+        /// HTTP server port.
+        #[arg(short = 'p', long = "port", default_value_t = 8009)]
+        port: u16,
+    },
 }
 
 fn default_claude_settings() -> PathBuf {
@@ -48,5 +54,6 @@ async fn main() {
         Command::Listen { on_conflict, port } => command::listen::run(on_conflict, port).await,
         Command::Ps => {}
         Command::Install { claude_settings } => command::install::run(&claude_settings),
+        Command::Xbar { port } => command::xbar::run(port),
     }
 }
