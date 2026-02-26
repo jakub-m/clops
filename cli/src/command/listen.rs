@@ -121,13 +121,17 @@ pub async fn run(on_socket_exists: SocketExists, port: u16) {
                                     let session_id = hook.session_id().to_string();
                                     let event_name = hook.event_name();
                                     eprintln!("{session_id}: {event_name}");
-                                    sessions.lock().unwrap()
-                                        .entry(session_id)
-                                        .or_default()
-                                        .push(SessionEntry {
-                                            event_name,
-                                            timestamp: Utc::now(),
-                                        });
+                                    let mut map = sessions.lock().unwrap();
+                                    if matches!(hook, clops_hooks::HookInput::SessionEnd(_)) {
+                                        map.remove(&session_id);
+                                    } else {
+                                        map.entry(session_id)
+                                            .or_default()
+                                            .push(SessionEntry {
+                                                event_name,
+                                                timestamp: Utc::now(),
+                                            });
+                                    }
                                 }
                                 Err(e) => eprintln!("parse error: {e}\nraw: {buf}"),
                             }
