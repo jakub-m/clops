@@ -99,6 +99,7 @@ dependencies = [
  "clap",
  "cloudbar-hooks",
  "libc",
+ "serde_json",
 ]
 
 [[package]]

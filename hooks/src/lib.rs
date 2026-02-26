@@ -46,6 +46,28 @@ pub enum HookEventName {
     SessionEnd,
 }
 
+impl HookEventName {
+    pub const ALL_NAMES: &[&str] = &[
+        "SessionStart",
+        "UserPromptSubmit",
+        "PreToolUse",
+        "PermissionRequest",
+        "PostToolUse",
+        "PostToolUseFailure",
+        "Notification",
+        "SubagentStart",
+        "SubagentStop",
+        "Stop",
+        "TeammateIdle",
+        "TaskCompleted",
+        "ConfigChange",
+        "WorktreeCreate",
+        "WorktreeRemove",
+        "PreCompact",
+        "SessionEnd",
+    ];
+}
+
 // ---------------------------------------------------------------------------
 // Per-hook input payloads
 // ---------------------------------------------------------------------------

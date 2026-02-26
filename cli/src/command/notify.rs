@@ -4,6 +4,7 @@ use std::os::unix::net::UnixStream;
 // TODO move SOCK_PATH to settings
 const SOCK_PATH: &str = "/tmp/claudebar.sock";
 
+// TODO add ~/.config/cloudbar.json configuration that will specify if notify should fail or not, and where is the socket.
 pub fn run() {
     let mut buf = String::new();
     io::stdin()

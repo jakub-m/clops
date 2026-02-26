@@ -1,5 +1,7 @@
 mod command;
 
+use std::path::PathBuf;
+
 use clap::{Parser, Subcommand};
 
 #[derive(Parser)]
@@ -22,8 +24,16 @@ enum Command {
     },
     /// List what's happening.
     Ps,
-    /// Install cloudbar hooks for Claude (globally).
-    Install,
+    /// Install cloudbar notify hook into Claude settings for all known hook events.
+    Install {
+        /// Path to Claude settings file.
+        #[arg(short = 's', long = "claude-settings", default_value_os_t = default_claude_settings())]
+        claude_settings: PathBuf,
+    },
+}
+
+fn default_claude_settings() -> PathBuf {
+    PathBuf::from(".claude/settings.local.json")
 }
 
 fn main() {
@@ -33,6 +43,6 @@ fn main() {
         Command::Notify {} => command::notify::run(),
         Command::Listen { on_conflict } => command::listen::run(on_conflict),
         Command::Ps => {}
-        Command::Install => {}
+        Command::Install { claude_settings } => command::install::run(&claude_settings),
     }
 }
