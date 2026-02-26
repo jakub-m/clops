@@ -5,7 +5,7 @@ use std::os::unix::net::UnixStream;
 use std::process;
 
 // TODO move SOCK_PATH to settings
-const SOCK_PATH: &str = "/tmp/claudebar_listen.sock";
+const SOCK_PATH: &str = "/tmp/clops_listen.sock";
 
 fn log_to_file(path: &str, msg: &str) {
     if let Ok(mut f) = OpenOptions::new().create(true).append(true).open(path) {
@@ -14,8 +14,8 @@ fn log_to_file(path: &str, msg: &str) {
 }
 
 pub fn run() {
-    let can_fail = env::var("CLOUDBAR_NOTIFY_CAN_FAIL").ok().as_deref() == Some("1");
-    let log_file = env::var("CLOUDBAR_NOTIFY_LOG").ok();
+    let can_fail = env::var("CLOPS_NOTIFY_CAN_FAIL").ok().as_deref() == Some("1");
+    let log_file = env::var("CLOPS_NOTIFY_LOG").ok();
 
     let mut buf = String::new();
     if let Err(e) = io::stdin().read_to_string(&mut buf) {

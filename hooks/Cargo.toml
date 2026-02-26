@@ -1,5 +1,5 @@
 [package]
-name = "cloudbar-hooks"
+name = "clops-hooks"
 version = "0.1.0"
 edition = "2024"
 

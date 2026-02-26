@@ -13,7 +13,7 @@ use tokio::io::AsyncReadExt;
 use tokio::net::{TcpListener, UnixListener};
 
 // TODO move SOCKPATH to settings
-const LISTEN_SOCK_PATH: &str = "/tmp/claudebar_listen.sock";
+const LISTEN_SOCK_PATH: &str = "/tmp/clops_listen.sock";
 
 struct SessionEntry {
     event_name: &'static str,
@@ -116,7 +116,7 @@ pub async fn run(on_socket_exists: SocketExists, port: u16) {
                                 return;
                             }
                             eprintln!("got some input");
-                            match cloudbar_hooks::HookInput::from_str(&buf) {
+                            match clops_hooks::HookInput::from_str(&buf) {
                                 Ok(hook) => {
                                     let session_id = hook.session_id().to_string();
                                     let event_name = hook.event_name();

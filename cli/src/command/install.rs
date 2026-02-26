@@ -1,6 +1,6 @@
 use std::path::Path;
 
-const NOTIFY_COMMAND: &str = "cloudbar notify";
+const NOTIFY_COMMAND: &str = "clops notify";
 
 pub fn run(claude_settings: &Path) {
     let content =
@@ -19,7 +19,7 @@ pub fn run(claude_settings: &Path) {
 
     let mut added = 0u32;
 
-    for hook_name in cloudbar_hooks::HookEventName::ALL_NAMES {
+    for hook_name in clops_hooks::HookEventName::ALL_NAMES {
         let hook_entries = hooks
             .entry(*hook_name)
             .or_insert_with(|| serde_json::json!([]))
@@ -57,10 +57,10 @@ pub fn run(claude_settings: &Path) {
         serde_json::to_string_pretty(&settings).expect("failed to serialize settings JSON");
     std::fs::write(claude_settings, output).expect("failed to write settings file");
 
-    let total = cloudbar_hooks::HookEventName::ALL_NAMES.len();
+    let total = clops_hooks::HookEventName::ALL_NAMES.len();
     let skipped = total as u32 - added;
     eprintln!(
-        "installed cloudbar notify into {path}: {added} added, {skipped} already present",
+        "installed clops notify into {path}: {added} added, {skipped} already present",
         path = claude_settings.display()
     );
 }

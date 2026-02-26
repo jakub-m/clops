@@ -5,8 +5,8 @@ use std::path::PathBuf;
 use clap::{Parser, Subcommand};
 
 #[derive(Parser)]
-#[command(name = "cloudbar")]
-#[command(about = "cloudbar cli showing what's up with claude.")]
+#[command(name = "clops")]
+#[command(about = "clops cli showing what's up with claude.")]
 struct Cli {
     #[command(subcommand)]
     command: Command,
@@ -27,7 +27,7 @@ enum Command {
     },
     /// List what's happening.
     Ps,
-    /// Install cloudbar notify hook into Claude settings for all known hook events.
+    /// Install clops notify hook into Claude settings for all known hook events.
     Install {
         /// Path to Claude settings file.
         #[arg(short = 's', long = "claude-settings", default_value_os_t = default_claude_settings())]

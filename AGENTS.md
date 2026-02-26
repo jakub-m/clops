@@ -1,4 +1,4 @@
-this is a source code for a rust cli called cloudbar
+this is a source code for a rust cli called clops
 the code is organised into workspaces
 the tool integrates with claude code via hooks
 the tool has a several sub-commands, each sub-command in a separte module.
