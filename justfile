@@ -7,8 +7,13 @@ test:
 build:
     cargo build --workspace
 
+install:
+    cargo install --path cli
+
 listen:
   cargo run -- listen
 
 notify:
   cargo run -- notify
+
+
