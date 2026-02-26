@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex};
 use axum::Router;
 use axum::extract::State;
 use axum::routing::get;
+use chrono::{DateTime, Local, Utc};
 use clap::ValueEnum;
 use tokio::io::AsyncReadExt;
 use tokio::net::{TcpListener, UnixListener};
@@ -14,22 +15,49 @@ use tokio::net::{TcpListener, UnixListener};
 // TODO move SOCKPATH to settings
 const LISTEN_SOCK_PATH: &str = "/tmp/claudebar_listen.sock";
 
+struct SessionEntry {
+    event_name: &'static str,
+    timestamp: DateTime<Utc>,
+}
+
 // TODO this is contenttion, make it lock less.
-type Sessions = Arc<Mutex<HashMap<String, Vec<&'static str>>>>;
+type Sessions = Arc<Mutex<HashMap<String, Vec<SessionEntry>>>>;
+
+fn format_elapsed(from: DateTime<Utc>, now: DateTime<Utc>) -> String {
+    let delta = now.signed_duration_since(from);
+    let total_secs = delta.num_seconds().max(0);
+
+    if total_secs < 60 {
+        return format!("{total_secs}s");
+    }
+
+    let hours = total_secs / 3600;
+    let mins = (total_secs % 3600) / 60;
+
+    if hours >= 24 {
+        return from.with_timezone(&Local).format("%Y-%m-%d %H:%M").to_string();
+    }
+
+    if hours > 0 {
+        format!("{hours}h{mins}m")
+    } else {
+        format!("{mins}m")
+    }
+}
 
 async fn handle_ps(State(sessions): State<Sessions>) -> String {
     let sessions = sessions.lock().unwrap();
     if sessions.is_empty() {
         return "no sessions\n".to_string();
     }
+    let now = Utc::now();
     let mut out = String::new();
-    for (session_id, events) in sessions.iter() {
+    for (session_id, entries) in sessions.iter() {
         out.push_str(session_id);
         out.push('\n');
-        for event in events {
-            out.push_str("  ");
-            out.push_str(event);
-            out.push('\n');
+        for entry in entries {
+            let elapsed = format_elapsed(entry.timestamp, now);
+            out.push_str(&format!("  {} {}\n", entry.event_name, elapsed));
         }
     }
     out
@@ -96,7 +124,10 @@ pub async fn run(on_socket_exists: SocketExists, port: u16) {
                                     sessions.lock().unwrap()
                                         .entry(session_id)
                                         .or_default()
-                                        .push(event_name);
+                                        .push(SessionEntry {
+                                            event_name,
+                                            timestamp: Utc::now(),
+                                        });
                                 }
                                 Err(e) => eprintln!("parse error: {e}\nraw: {buf}"),
                             }
