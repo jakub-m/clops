@@ -11,4 +11,4 @@ listen:
   cargo run -- listen
 
 notify:
-  echo '{}' | cargo run -- notify
+  cargo run -- notify

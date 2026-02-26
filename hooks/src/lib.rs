@@ -12,8 +12,7 @@ pub struct CommonFields {
     pub session_id: String,
     pub transcript_path: String,
     pub cwd: String,
-    pub permission_mode: PermissionMode,
-    pub hook_event_name: HookEventName,
+    pub permission_mode: Option<PermissionMode>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -343,5 +342,9 @@ pub enum HookInput {
 impl HookInput {
     pub fn from_stdin() -> Result<Self, serde_json::Error> {
         serde_json::from_reader(std::io::stdin())
+    }
+
+    pub fn from_str(s: &str) -> Result<Self, serde_json::Error> {
+        serde_json::from_str(s)
     }
 }

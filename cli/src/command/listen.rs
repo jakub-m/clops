@@ -55,7 +55,10 @@ pub fn run(on_socket_exists: SocketExists) {
                     eprintln!("read error: {e}");
                     continue;
                 }
-                println!("{buf}");
+                match cloudbar_hooks::HookInput::from_str(&buf) {
+                    Ok(hook) => println!("{hook:?}"),
+                    Err(e) => eprintln!("parse error: {e}\nraw: {buf}"),
+                }
             }
             Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
                 std::thread::sleep(std::time::Duration::from_millis(50));
