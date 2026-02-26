@@ -5,7 +5,7 @@ use std::os::unix::net::UnixStream;
 use std::process;
 
 // TODO move SOCK_PATH to settings
-const SOCK_PATH: &str = "/tmp/claudebar.sock";
+const SOCK_PATH: &str = "/tmp/claudebar_listen.sock";
 
 fn log_to_file(path: &str, msg: &str) {
     if let Ok(mut f) = OpenOptions::new().create(true).append(true).open(path) {
@@ -38,7 +38,10 @@ pub fn run() {
         Ok(s) => s,
         Err(e) => {
             if let Some(ref path) = log_file {
-                log_to_file(path, &format!("[notify] error connecting to {SOCK_PATH}: {e}"));
+                log_to_file(
+                    path,
+                    &format!("[notify] error connecting to {SOCK_PATH}: {e}"),
+                );
             }
             if can_fail {
                 process::exit(1);

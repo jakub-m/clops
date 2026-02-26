@@ -21,6 +21,9 @@ enum Command {
         /// What to do if socket already exists.
         #[arg(short = 'S', value_enum, default_value_t = command::listen::SocketExists::Fail)]
         on_conflict: command::listen::SocketExists,
+        /// HTTP server port.
+        #[arg(short = 'p', long = "port", default_value_t = 8009)]
+        port: u16,
     },
     /// List what's happening.
     Ps,
@@ -42,7 +45,7 @@ async fn main() {
 
     match cli.command {
         Command::Notify {} => command::notify::run(),
-        Command::Listen { on_conflict } => command::listen::run(on_conflict).await,
+        Command::Listen { on_conflict, port } => command::listen::run(on_conflict, port).await,
         Command::Ps => {}
         Command::Install { claude_settings } => command::install::run(&claude_settings),
     }
