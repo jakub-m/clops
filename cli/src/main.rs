@@ -15,7 +15,11 @@ enum Command {
     /// Send payload from a hook (a "message").
     Notify {},
     /// Listen on incoming messages.
-    Listen {},
+    Listen {
+        /// What to do if socket already exists.
+        #[arg(short = 'S', value_enum, default_value_t = command::listen::SocketExists::Fail)]
+        on_conflict: command::listen::SocketExists,
+    },
     /// List what's happening.
     Ps,
 }
@@ -25,7 +29,7 @@ fn main() {
 
     match cli.command {
         Command::Notify {} => command::notify::run(),
-        Command::Listen {} => command::listen::run(),
+        Command::Listen { on_conflict } => command::listen::run(on_conflict),
         Command::Ps => {}
     }
 }

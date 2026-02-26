@@ -1,6 +1,7 @@
 use std::io::{self, Read, Write};
 use std::os::unix::net::UnixStream;
 
+// TODO move SOCK_PATH to settings
 const SOCK_PATH: &str = "/tmp/claudebar.sock";
 
 pub fn run() {
