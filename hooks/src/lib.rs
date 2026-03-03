@@ -77,7 +77,7 @@ pub struct SessionStartInput {
     #[serde(flatten)]
     pub common: CommonFields,
     pub source: SessionStartSource,
-    pub model: String,
+    pub model: Option<String>,
     pub agent_type: Option<String>,
 }
 
