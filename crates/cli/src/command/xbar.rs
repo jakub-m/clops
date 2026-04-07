@@ -37,9 +37,10 @@ impl Formatter {
 
         let top_icon = sessions
             .iter_sessions()
-            .flat_map(|(_, entries)| entries.last())
-            .max_by_key(|e| e.timestamp)
-            .and_then(|e| self.icon_for(e.event_name))
+            .flat_map(|(_, entries)| entries.iter())
+            .filter_map(|e| self.icon_for(e.event_name).map(|icon| (e.timestamp, icon)))
+            .max_by_key(|(ts, _)| *ts)
+            .map(|(_, icon)| icon)
             .unwrap_or("-");
 
         let mut out = format!("{top_icon}\n---\n");
@@ -67,27 +68,34 @@ impl Formatter {
     }
 }
 
+/// Best short label for the session, derived from the event payload.
+/// Returns empty for events that don't produce useful session labels —
+/// `last_summary` skips empties when picking what to display.
 pub fn summarize(hook: &HookInput) -> String {
     match hook {
-        HookInput::SessionStart(h) => format!("{:?}", h.source),
         HookInput::UserPromptSubmit(h) => h.prompt.clone(),
-        HookInput::PreToolUse(h) => h.tool_name.clone(),
-        HookInput::PermissionRequest(h) => h.tool_name.clone(),
-        HookInput::PermissionDenied(h) => h.tool_name.clone(),
-        HookInput::PostToolUse(h) => h.tool_name.clone(),
-        HookInput::PostToolUseFailure(h) => h.tool_name.clone(),
-        HookInput::Notification(h) => h.message.clone(),
+        HookInput::PreToolUse(h) => tool_input_summary(&h.tool_input),
+        HookInput::PermissionRequest(h) => tool_input_summary(&h.tool_input),
+        HookInput::PermissionDenied(h) => tool_input_summary(&h.tool_input),
+        HookInput::PostToolUse(h) => tool_input_summary(&h.tool_input),
+        HookInput::PostToolUseFailure(h) => tool_input_summary(&h.tool_input),
         HookInput::SubagentStart(h) => h.agent_type.clone(),
-        HookInput::SubagentStop(h) => h.agent_type.clone(),
-        HookInput::Stop(h) => h.stop_reason.clone().unwrap_or_default(),
-        HookInput::TeammateIdle(h) => h.teammate_name.clone(),
         HookInput::TaskCompleted(h) => h.task_subject.clone(),
-        HookInput::ConfigChange(h) => format!("{:?}", h.source),
         HookInput::WorktreeCreate(h) => h.name.clone(),
-        HookInput::WorktreeRemove(h) => h.worktree_path.clone(),
-        HookInput::PreCompact(h) => format!("{:?}", h.trigger),
-        HookInput::SessionEnd(h) => format!("{:?}", h.reason),
+        _ => String::new(),
     }
+}
+
+fn tool_input_summary(input: &serde_json::Value) -> String {
+    for key in &["command", "file_path", "pattern", "query", "prompt"] {
+        if let Some(v) = input.get(key).and_then(|v| v.as_str()) {
+            return v.to_string();
+        }
+    }
+    if let Some(v) = input.get("description").and_then(|v| v.as_str()) {
+        return v.to_string();
+    }
+    input.to_string()
 }
 
 fn last_summary(entries: &[SessionEntry], max_len: usize) -> String {

@@ -31,7 +31,7 @@ const XBAR_TAIL: usize = 10;
 
 const STOP_ICON: &str = "\u{1F6D1}";
 const RADIOACTIVE_ICON: &str = "\u{2622}\u{FE0F}";
-const WARNING_ICON: &str= "\u{FE0F}";
+const WARNING_ICON: &str = "\u{26A0}\u{FE0F}";
 
 const XBAR_FILTERS: &[xbar::EventFilter] = &[
     // xbar::EventFilter::new("UserPromptSubmit", "U"),
