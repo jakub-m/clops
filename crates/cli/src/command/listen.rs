@@ -32,6 +32,7 @@ const XBAR_TAIL: usize = 10;
 const STOP_ICON: &str = "\u{1F6D1}";
 const RADIOACTIVE_ICON: &str = "\u{2622}\u{FE0F}";
 const WARNING_ICON: &str = "\u{26A0}\u{FE0F}";
+const CUSTOMS_ICON: &str = "\u{1F6C3}";
 
 const XBAR_FILTERS: &[xbar::EventFilter] = &[
     // xbar::EventFilter::new("UserPromptSubmit", "U"),
@@ -43,7 +44,7 @@ const XBAR_FILTERS: &[xbar::EventFilter] = &[
     xbar::EventFilter::new("Notification", WARNING_ICON),
     // xbar::EventFilter::new("SubagentStart", "a"),
     // xbar::EventFilter::new("SubagentStop", "x"),
-    xbar::EventFilter::new("Stop", STOP_ICON),
+    xbar::EventFilter::new("Stop", CUSTOMS_ICON),
     // xbar::EventFilter::new("TeammateIdle", "I"),
     // xbar::EventFilter::new("TaskCompleted", "C"),
     // xbar::EventFilter::new("ConfigChange", "c"),
@@ -142,6 +143,7 @@ pub async fn run(on_socket_exists: SocketExists, port: u16, verbose: bool) {
                                     let session_id = hook.session_id().to_string();
                                     let event_name = hook.event_name();
                                     let summary = xbar::summarize(&hook);
+                                    let tooltip = xbar::tooltip_for(&hook);
                                     eprintln!("{session_id}: {event_name}");
                                     let mut map = sessions.lock().unwrap();
                                     if matches!(hook, clops_hooks::HookInput::SessionEnd(_)) {
@@ -151,6 +153,7 @@ pub async fn run(on_socket_exists: SocketExists, port: u16, verbose: bool) {
                                             event_name,
                                             timestamp: Utc::now(),
                                             summary,
+                                            tooltip,
                                         });
                                     }
                                 }

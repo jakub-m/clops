@@ -30,8 +30,9 @@ impl Formatter {
             .iter_sessions()
             .map(|(id, entries)| {
                 let label = last_summary(entries, 10);
+                let tooltip = last_tooltip(entries);
                 let icons = self.recent_icons(entries);
-                format!("{label}: {icons} | bash=clops param1=remove param2={id} terminal=false refresh=true")
+                format!("{label}: {icons} | tooltip={tooltip} bash=clops param1=remove param2={id} terminal=false refresh=true")
             })
             .collect();
 
@@ -42,15 +43,11 @@ impl Formatter {
             .max_by_key(|(ts, _)| *ts)
             .map(|(_, icon)| icon);
 
-        let top_icon = if let Some(icon) = top_icon {
-            icon
-        } else {
-            if session_lines.is_empty() {
-                ""
-            } else {
-                "?"
-            }
-        };
+        if session_lines.is_empty() && top_icon.is_none() {
+            return String::new();
+        }
+
+        let top_icon = top_icon.unwrap_or("?");
         let mut out = format!("{top_icon}\n---\n");
         for line in &session_lines {
             out.push_str(line);
@@ -94,6 +91,51 @@ pub fn summarize(hook: &HookInput) -> String {
     }
 }
 
+pub fn tooltip_for(hook: &HookInput) -> String {
+    let event = hook.event_name();
+    let detail = match hook {
+        HookInput::UserPromptSubmit(h) => h.prompt.clone(),
+        HookInput::PreToolUse(h) => tool_input_tooltip(&h.tool_name, &h.tool_input),
+        HookInput::PermissionRequest(h) => tool_input_tooltip(&h.tool_name, &h.tool_input),
+        HookInput::PermissionDenied(h) => {
+            format!("{}: {}", tool_input_tooltip(&h.tool_name, &h.tool_input), h.reason)
+        }
+        HookInput::PostToolUse(h) => tool_input_tooltip(&h.tool_name, &h.tool_input),
+        HookInput::PostToolUseFailure(h) => {
+            format!("{}: {}", tool_input_tooltip(&h.tool_name, &h.tool_input), h.error)
+        }
+        HookInput::Stop(h) => h.stop_reason.clone().unwrap_or_default(),
+        HookInput::SubagentStart(h) => format!("agent: {}", h.agent_type),
+        HookInput::TaskCompleted(h) => {
+            let mut s = h.task_subject.clone();
+            if let Some(desc) = &h.task_description {
+                s.push_str(" - ");
+                s.push_str(desc);
+            }
+            s
+        }
+        _ => String::new(),
+    };
+    if detail.is_empty() {
+        event.to_string()
+    } else {
+        format!("[{event}] {detail}")
+    }
+}
+
+fn tool_input_tooltip(tool_name: &str, input: &serde_json::Value) -> String {
+    let mut parts = vec![tool_name.to_string()];
+    for key in &["command", "file_path", "pattern", "query", "prompt", "url"] {
+        if let Some(v) = input.get(key).and_then(|v| v.as_str()) {
+            parts.push(v.to_string());
+        }
+    }
+    if let Some(v) = input.get("description").and_then(|v| v.as_str()) {
+        parts.push(v.to_string());
+    }
+    parts.join(": ")
+}
+
 fn tool_input_summary(input: &serde_json::Value) -> String {
     for key in &["command", "file_path", "pattern", "query", "prompt"] {
         if let Some(v) = input.get(key).and_then(|v| v.as_str()) {
@@ -104,6 +146,16 @@ fn tool_input_summary(input: &serde_json::Value) -> String {
         return v.to_string();
     }
     input.to_string()
+}
+
+fn last_tooltip(entries: &[SessionEntry]) -> String {
+    entries
+        .iter()
+        .rev()
+        .map(|e| e.tooltip.as_str())
+        .find(|s| !s.is_empty())
+        .unwrap_or("?")
+        .to_string()
 }
 
 fn last_summary(entries: &[SessionEntry], max_len: usize) -> String {

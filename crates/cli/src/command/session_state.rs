@@ -6,6 +6,7 @@ pub struct SessionEntry {
     pub event_name: &'static str,
     pub timestamp: DateTime<Utc>,
     pub summary: String,
+    pub tooltip: String,
 }
 
 #[derive(Default)]
