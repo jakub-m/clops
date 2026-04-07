@@ -7,98 +7,27 @@ use std::sync::{Arc, Mutex};
 use axum::Router;
 use axum::extract::State;
 use axum::routing::get;
-use chrono::{DateTime, Local, Utc};
+use chrono::Utc;
 use clap::ValueEnum;
 use tokio::io::AsyncReadExt;
 use tokio::net::{TcpListener, UnixListener};
 
+use super::session_state::{SessionEntry, SessionMap, format_ps, format_xbar};
+
+// TODO this is contention, make it lock-less.
+type Sessions = Arc<Mutex<SessionMap>>;
+
 // TODO move SOCKPATH to settings
 const LISTEN_SOCK_PATH: &str = "/tmp/clops_listen.sock";
 
-struct SessionEntry {
-    event_name: &'static str,
-    timestamp: DateTime<Utc>,
-}
-
-// TODO this is contenttion, make it lock less.
-type Sessions = Arc<Mutex<HashMap<String, Vec<SessionEntry>>>>;
-
-fn format_elapsed(from: DateTime<Utc>, now: DateTime<Utc>) -> String {
-    let delta = now.signed_duration_since(from);
-    let total_secs = delta.num_seconds().max(0);
-
-    if total_secs < 60 {
-        return format!("{total_secs}s");
-    }
-
-    let hours = total_secs / 3600;
-    let mins = (total_secs % 3600) / 60;
-
-    if hours >= 24 {
-        return from.with_timezone(&Local).format("%Y-%m-%d %H:%M").to_string();
-    }
-
-    if hours > 0 {
-        format!("{hours}h{mins}m")
-    } else {
-        format!("{mins}m")
-    }
-}
-
 async fn handle_ps(State(sessions): State<Sessions>) -> String {
     let sessions = sessions.lock().unwrap();
-    if sessions.is_empty() {
-        return "no sessions\n".to_string();
-    }
-    let now = Utc::now();
-    let mut out = String::new();
-    for (session_id, entries) in sessions.iter() {
-        out.push_str(session_id);
-        out.push('\n');
-        for entry in entries {
-            let elapsed = format_elapsed(entry.timestamp, now);
-            out.push_str(&format!("  {} {}\n", entry.event_name, elapsed));
-        }
-    }
-    out
-}
-
-fn session_xbar_status(entries: &[SessionEntry]) -> String {
-    let last_event = entries.last().map(|e| e.event_name).unwrap_or("");
-
-    // Base character from last event
-    let base = match last_event {
-        "Stop" => 'S',
-        "PermissionRequest" => 'P',
-        _ => '_',
-    };
-
-    let mut status = String::new();
-    status.push(base);
-
-    // If last event is Notification, add N
-    if last_event == "Notification" {
-        status.push('N');
-    }
-
-    // Count active subagents (starts minus stops, min 0)
-    let starts = entries.iter().filter(|e| e.event_name == "SubagentStart").count();
-    let stops = entries.iter().filter(|e| e.event_name == "SubagentStop").count();
-    let active = starts.saturating_sub(stops);
-    for _ in 0..active {
-        status.push('A');
-    }
-
-    status
+    format_ps(&sessions)
 }
 
 async fn handle_xbar(State(sessions): State<Sessions>) -> String {
     let sessions = sessions.lock().unwrap();
-    if sessions.is_empty() {
-        return String::new();
-    }
-    let statuses: Vec<String> = sessions.values().map(|entries| session_xbar_status(entries)).collect();
-    statuses.join(" ")
+    format_xbar(&sessions)
 }
 
 #[derive(Clone, ValueEnum)]
