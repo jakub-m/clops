@@ -79,7 +79,7 @@ pub async fn run(on_socket_exists: SocketExists, port: u16) {
 
     let state = AppState {
         sessions: Arc::new(Mutex::new(SessionMap::default())),
-        xbar_formatter: xbar::Formatter,
+        xbar_formatter: xbar::Formatter::new(vec!["ToolUse", "PermissionRequest"]),
     };
 
     let app = Router::new()

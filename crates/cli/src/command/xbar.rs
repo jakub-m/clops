@@ -1,46 +1,38 @@
 use super::session_state::{SessionEntry, SessionMap};
 
 #[derive(Clone)]
-pub struct Formatter;
-
-impl Formatter {
-    pub fn format(&self, sessions: &SessionMap) -> String {
-        let statuses: Vec<String> = sessions
-            .iter_sessions()
-            .map(|(_id, entries)| session_status(entries))
-            .collect();
-        statuses.join(" ")
-    }
+pub struct Formatter {
+    count_events: Vec<&'static str>,
 }
 
-fn session_status(entries: &[SessionEntry]) -> String {
-    let last_event = entries.last().map(|e| e.event_name).unwrap_or("");
-
-    let base = match last_event {
-        "Stop" => 'S',
-        "PermissionRequest" => 'P',
-        _ => '_',
-    };
-
-    let mut status = String::new();
-    status.push(base);
-
-    if last_event == "Notification" {
-        status.push('N');
+impl Formatter {
+    pub fn new(count_events: Vec<&'static str>) -> Self {
+        Self { count_events }
     }
 
-    let starts = entries
-        .iter()
-        .filter(|e| e.event_name == "SubagentStart")
-        .count();
-    let stops = entries
-        .iter()
-        .filter(|e| e.event_name == "SubagentStop")
-        .count();
-    let active = starts.saturating_sub(stops);
-    for _ in 0..active {
-        status.push('A');
+    pub fn format(&self, sessions: &SessionMap) -> String {
+        let session_lines: Vec<String> = sessions
+            .iter_sessions()
+            .map(|(id, entries)| {
+                let short_id = &id[..id.len().min(8)];
+                let count = self.count_matching(entries);
+                format!("{short_id}: {count}")
+            })
+            .collect();
+
+        let total = session_lines.len();
+        let mut out = format!("{total}\n---\n");
+        for line in &session_lines {
+            out.push_str(line);
+            out.push('\n');
+        }
+        out
     }
 
-    status
+    fn count_matching(&self, entries: &[SessionEntry]) -> usize {
+        entries
+            .iter()
+            .filter(|e| self.count_events.contains(&e.event_name))
+            .count()
+    }
 }

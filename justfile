@@ -16,4 +16,5 @@ listen:
 notify:
   cargo run -- notify
 
-
+xbar:
+  curl http://127.0.0.1:8009/xbar
