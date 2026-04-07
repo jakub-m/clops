@@ -8,7 +8,7 @@ build:
     cargo build --workspace
 
 install-bin:
-    cargo install --path cli
+    cargo install --path crates/cli
 
 listen:
   cargo run -- listen
