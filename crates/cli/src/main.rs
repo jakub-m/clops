@@ -25,6 +25,20 @@ enum Command {
         #[arg(short = 'p', long = "port", default_value_t = 8009)]
         port: u16,
     },
+    /// List active session IDs.
+    List {
+        /// HTTP server port.
+        #[arg(short = 'p', long = "port", default_value_t = 8009)]
+        port: u16,
+    },
+    /// Remove a session by ID.
+    Remove {
+        /// Session ID to remove.
+        session_id: String,
+        /// HTTP server port.
+        #[arg(short = 'p', long = "port", default_value_t = 8009)]
+        port: u16,
+    },
     /// Install clops notify hook into Claude settings for all known hook events.
     Install {
         /// Path to Claude settings file.
@@ -44,6 +58,8 @@ async fn main() {
     match cli.command {
         Command::Notify {} => command::notify::run(),
         Command::Listen { on_conflict, port } => command::listen::run(on_conflict, port).await,
+        Command::List { port } => command::list::run(port),
+        Command::Remove { session_id, port } => command::remove::run(port, &session_id),
         Command::Install { claude_settings } => command::install::run(&claude_settings),
     }
 }

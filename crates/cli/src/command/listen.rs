@@ -4,8 +4,9 @@ use std::process;
 use std::sync::{Arc, Mutex};
 
 use axum::Router;
-use axum::extract::State;
-use axum::routing::get;
+use axum::extract::{Path as AxumPath, State};
+use axum::http::StatusCode;
+use axum::routing::{delete, get};
 use chrono::Utc;
 use clap::ValueEnum;
 use tokio::io::AsyncReadExt;
@@ -28,6 +29,27 @@ const LISTEN_SOCK_PATH: &str = "/tmp/clops_listen.sock";
 
 async fn handle_xbar(State(state): State<AppState>) -> String {
     state.xbar_formatter.format(&state.sessions.lock().unwrap())
+}
+
+async fn handle_list(State(state): State<AppState>) -> String {
+    let sessions = state.sessions.lock().unwrap();
+    let ids = sessions.session_ids();
+    if ids.is_empty() {
+        return String::new();
+    }
+    ids.join("\n") + "\n"
+}
+
+async fn handle_remove(
+    State(state): State<AppState>,
+    AxumPath(session_id): AxumPath<String>,
+) -> StatusCode {
+    let mut sessions = state.sessions.lock().unwrap();
+    if sessions.remove(&session_id) {
+        StatusCode::OK
+    } else {
+        StatusCode::NOT_FOUND
+    }
 }
 
 #[derive(Clone, ValueEnum)]
@@ -62,6 +84,8 @@ pub async fn run(on_socket_exists: SocketExists, port: u16) {
 
     let app = Router::new()
         .route("/xbar", get(handle_xbar))
+        .route("/sessions", get(handle_list))
+        .route("/sessions/{session_id}", delete(handle_remove))
         .with_state(state.clone());
     let addr = SocketAddr::from(([127, 0, 0, 1], port));
     let tcp_listener = TcpListener::bind(addr)
