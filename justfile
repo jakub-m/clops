@@ -16,6 +16,4 @@ listen:
 notify:
   cargo run -- notify
 
-ps:
-  curl 'http://127.0.0.1:8009/ps'
 

@@ -19,10 +19,6 @@ type Sessions = Arc<Mutex<SessionMap>>;
 // TODO move SOCKPATH to settings
 const LISTEN_SOCK_PATH: &str = "/tmp/clops_listen.sock";
 
-async fn handle_ps(State(sessions): State<Sessions>) -> String {
-    sessions.lock().unwrap().format_ps()
-}
-
 async fn handle_xbar(State(sessions): State<Sessions>) -> String {
     sessions.lock().unwrap().format_xbar()
 }
@@ -55,7 +51,6 @@ pub async fn run(on_socket_exists: SocketExists, port: u16) {
     let sessions: Sessions = Arc::new(Mutex::new(SessionMap::default()));
 
     let app = Router::new()
-        .route("/ps", get(handle_ps))
         .route("/xbar", get(handle_xbar))
         .with_state(sessions.clone());
     let addr = SocketAddr::from(([127, 0, 0, 1], port));

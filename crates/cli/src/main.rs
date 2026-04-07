@@ -25,8 +25,6 @@ enum Command {
         #[arg(short = 'p', long = "port", default_value_t = 8009)]
         port: u16,
     },
-    /// List what's happening.
-    Ps,
     /// Install clops notify hook into Claude settings for all known hook events.
     Install {
         /// Path to Claude settings file.
@@ -46,7 +44,6 @@ async fn main() {
     match cli.command {
         Command::Notify {} => command::notify::run(),
         Command::Listen { on_conflict, port } => command::listen::run(on_conflict, port).await,
-        Command::Ps => {}
         Command::Install { claude_settings } => command::install::run(&claude_settings),
     }
 }
