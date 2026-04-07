@@ -7,7 +7,7 @@ test:
 build:
     cargo build --workspace
 
-install-bin:
+install:
     cargo install --path crates/cli
 
 listen:

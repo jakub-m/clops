@@ -21,6 +21,7 @@ pub enum PermissionMode {
     Default,
     Plan,
     AcceptEdits,
+    Auto,
     DontAsk,
     BypassPermissions,
 }
@@ -31,6 +32,7 @@ pub enum HookEventName {
     UserPromptSubmit,
     PreToolUse,
     PermissionRequest,
+    PermissionDenied,
     PostToolUse,
     PostToolUseFailure,
     Notification,
@@ -52,6 +54,7 @@ impl HookEventName {
         "UserPromptSubmit",
         "PreToolUse",
         "PermissionRequest",
+        "PermissionDenied",
         "PostToolUse",
         "PostToolUseFailure",
         "Notification",
@@ -107,12 +110,58 @@ pub struct PreToolUseInput {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PermissionSuggestion {
+    #[serde(rename = "type")]
+    pub suggestion_type: PermissionSuggestionType,
+    pub behavior: Option<PermissionSuggestionBehavior>,
+    pub destination: Option<PermissionSuggestionDestination>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum PermissionSuggestionType {
+    AddRules,
+    ReplaceRules,
+    RemoveRules,
+    SetMode,
+    AddDirectories,
+    RemoveDirectories,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum PermissionSuggestionBehavior {
+    Allow,
+    Deny,
+    Ask,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum PermissionSuggestionDestination {
+    Session,
+    LocalSettings,
+    ProjectSettings,
+    UserSettings,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PermissionRequestInput {
     #[serde(flatten)]
     pub common: CommonFields,
     pub tool_name: String,
     pub tool_input: Value,
-    pub permission_suggestions: Option<Vec<Value>>,
+    pub permission_suggestions: Option<Vec<PermissionSuggestion>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PermissionDeniedInput {
+    #[serde(flatten)]
+    pub common: CommonFields,
+    pub tool_name: String,
+    pub tool_input: Value,
+    pub tool_use_id: String,
+    pub reason: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -179,6 +228,7 @@ pub struct StopInput {
     pub common: CommonFields,
     pub stop_hook_active: bool,
     pub last_assistant_message: String,
+    pub stop_reason: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -346,6 +396,7 @@ pub enum HookInput {
     UserPromptSubmit(UserPromptSubmitInput),
     PreToolUse(PreToolUseInput),
     PermissionRequest(PermissionRequestInput),
+    PermissionDenied(PermissionDeniedInput),
     PostToolUse(PostToolUseInput),
     PostToolUseFailure(PostToolUseFailureInput),
     Notification(NotificationInput),
@@ -376,6 +427,7 @@ impl HookInput {
             Self::UserPromptSubmit(h) => &h.common.session_id,
             Self::PreToolUse(h) => &h.common.session_id,
             Self::PermissionRequest(h) => &h.common.session_id,
+            Self::PermissionDenied(h) => &h.common.session_id,
             Self::PostToolUse(h) => &h.common.session_id,
             Self::PostToolUseFailure(h) => &h.common.session_id,
             Self::Notification(h) => &h.common.session_id,
@@ -398,6 +450,7 @@ impl HookInput {
             Self::UserPromptSubmit(_) => "UserPromptSubmit",
             Self::PreToolUse(_) => "PreToolUse",
             Self::PermissionRequest(_) => "PermissionRequest",
+            Self::PermissionDenied(_) => "PermissionDenied",
             Self::PostToolUse(_) => "PostToolUse",
             Self::PostToolUseFailure(_) => "PostToolUseFailure",
             Self::Notification(_) => "Notification",
