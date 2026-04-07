@@ -7,31 +7,48 @@ pub struct SessionEntry {
     pub timestamp: DateTime<Utc>,
 }
 
-pub type SessionMap = HashMap<String, Vec<SessionEntry>>;
-
-pub fn format_ps(sessions: &SessionMap) -> String {
-    if sessions.is_empty() {
-        return "no sessions\n".to_string();
-    }
-    let now = Utc::now();
-    let mut out = String::new();
-    for (session_id, entries) in sessions.iter() {
-        out.push_str(session_id);
-        out.push('\n');
-        for entry in entries {
-            let elapsed = format_elapsed(entry.timestamp, now);
-            out.push_str(&format!("  {} {}\n", entry.event_name, elapsed));
-        }
-    }
-    out
+#[derive(Default)]
+pub struct SessionMap {
+    inner: HashMap<String, Vec<SessionEntry>>,
 }
 
-pub fn format_xbar(sessions: &SessionMap) -> String {
-    if sessions.is_empty() {
-        return String::new();
+impl SessionMap {
+    pub fn is_empty(&self) -> bool {
+        self.inner.is_empty()
     }
-    let statuses: Vec<String> = sessions.values().map(|entries| session_xbar_status(entries)).collect();
-    statuses.join(" ")
+
+    pub fn remove(&mut self, session_id: &str) {
+        self.inner.remove(session_id);
+    }
+
+    pub fn push_entry(&mut self, session_id: String, entry: SessionEntry) {
+        self.inner.entry(session_id).or_default().push(entry);
+    }
+
+    pub fn format_ps(&self) -> String {
+        if self.inner.is_empty() {
+            return "no sessions\n".to_string();
+        }
+        let now = Utc::now();
+        let mut out = String::new();
+        for (session_id, entries) in self.inner.iter() {
+            out.push_str(session_id);
+            out.push('\n');
+            for entry in entries {
+                let elapsed = format_elapsed(entry.timestamp, now);
+                out.push_str(&format!("  {} {}\n", entry.event_name, elapsed));
+            }
+        }
+        out
+    }
+
+    pub fn format_xbar(&self) -> String {
+        if self.inner.is_empty() {
+            return String::new();
+        }
+        let statuses: Vec<String> = self.inner.values().map(|entries| session_xbar_status(entries)).collect();
+        statuses.join(" ")
+    }
 }
 
 fn format_elapsed(from: DateTime<Utc>, now: DateTime<Utc>) -> String {

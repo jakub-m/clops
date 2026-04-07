@@ -1,4 +1,3 @@
-use std::collections::HashMap;
 use std::net::SocketAddr;
 use std::path::Path;
 use std::process;
@@ -12,7 +11,7 @@ use clap::ValueEnum;
 use tokio::io::AsyncReadExt;
 use tokio::net::{TcpListener, UnixListener};
 
-use super::session_state::{SessionEntry, SessionMap, format_ps, format_xbar};
+use super::session_state::{SessionEntry, SessionMap};
 
 // TODO this is contention, make it lock-less.
 type Sessions = Arc<Mutex<SessionMap>>;
@@ -21,13 +20,11 @@ type Sessions = Arc<Mutex<SessionMap>>;
 const LISTEN_SOCK_PATH: &str = "/tmp/clops_listen.sock";
 
 async fn handle_ps(State(sessions): State<Sessions>) -> String {
-    let sessions = sessions.lock().unwrap();
-    format_ps(&sessions)
+    sessions.lock().unwrap().format_ps()
 }
 
 async fn handle_xbar(State(sessions): State<Sessions>) -> String {
-    let sessions = sessions.lock().unwrap();
-    format_xbar(&sessions)
+    sessions.lock().unwrap().format_xbar()
 }
 
 #[derive(Clone, ValueEnum)]
@@ -55,7 +52,7 @@ pub async fn run(on_socket_exists: SocketExists, port: u16) {
     let sock_listener = UnixListener::bind(LISTEN_SOCK_PATH).expect("failed to bind socket");
     eprintln!("listening on {LISTEN_SOCK_PATH}");
 
-    let sessions: Sessions = Arc::new(Mutex::new(HashMap::new()));
+    let sessions: Sessions = Arc::new(Mutex::new(SessionMap::default()));
 
     let app = Router::new()
         .route("/ps", get(handle_ps))
@@ -93,12 +90,10 @@ pub async fn run(on_socket_exists: SocketExists, port: u16) {
                                     if matches!(hook, clops_hooks::HookInput::SessionEnd(_)) {
                                         map.remove(&session_id);
                                     } else {
-                                        map.entry(session_id)
-                                            .or_default()
-                                            .push(SessionEntry {
-                                                event_name,
-                                                timestamp: Utc::now(),
-                                            });
+                                        map.push_entry(session_id, SessionEntry {
+                                            event_name,
+                                            timestamp: Utc::now(),
+                                        });
                                     }
                                 }
                                 Err(e) => eprintln!("parse error: {e}\nraw: {buf}"),
