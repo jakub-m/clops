@@ -29,23 +29,27 @@ const LISTEN_SOCK_PATH: &str = "/tmp/clops_listen.sock";
 
 const XBAR_TAIL: usize = 10;
 
+const STOP_ICON: &str = "\u{1F6D1}";
+const RADIOACTIVE_ICON: &str = "\u{2622}\u{FE0F}";
+const WARNING_ICON: &str= "\u{FE0F}";
+
 const XBAR_FILTERS: &[xbar::EventFilter] = &[
-    xbar::EventFilter::new("UserPromptSubmit", "U"),
-    xbar::EventFilter::new("PreToolUse", "t"),
-    xbar::EventFilter::new("PermissionRequest", "P"),
-    xbar::EventFilter::new("PermissionDenied", "D"),
-    xbar::EventFilter::new("PostToolUse", "T"),
-    xbar::EventFilter::new("PostToolUseFailure", "!"),
-    xbar::EventFilter::new("Notification", "N"),
-    xbar::EventFilter::new("SubagentStart", "a"),
-    xbar::EventFilter::new("SubagentStop", "x"),
-    xbar::EventFilter::new("Stop", "S"),
-    xbar::EventFilter::new("TeammateIdle", "I"),
-    xbar::EventFilter::new("TaskCompleted", "C"),
-    xbar::EventFilter::new("ConfigChange", "c"),
-    xbar::EventFilter::new("WorktreeCreate", "w"),
-    xbar::EventFilter::new("WorktreeRemove", "r"),
-    xbar::EventFilter::new("PreCompact", "z"),
+    // xbar::EventFilter::new("UserPromptSubmit", "U"),
+    // xbar::EventFilter::new("PreToolUse", "t"),
+    xbar::EventFilter::new("PermissionRequest", RADIOACTIVE_ICON),
+    // xbar::EventFilter::new("PermissionDenied", "D"),
+    // xbar::EventFilter::new("PostToolUse", "T"),
+    // xbar::EventFilter::new("PostToolUseFailure", "!"),
+    xbar::EventFilter::new("Notification", WARNING_ICON),
+    // xbar::EventFilter::new("SubagentStart", "a"),
+    // xbar::EventFilter::new("SubagentStop", "x"),
+    xbar::EventFilter::new("Stop", STOP_ICON),
+    // xbar::EventFilter::new("TeammateIdle", "I"),
+    // xbar::EventFilter::new("TaskCompleted", "C"),
+    // xbar::EventFilter::new("ConfigChange", "c"),
+    // xbar::EventFilter::new("WorktreeCreate", "w"),
+    // xbar::EventFilter::new("WorktreeRemove", "r"),
+    // xbar::EventFilter::new("PreCompact", "z"),
 ];
 
 async fn handle_xbar(State(state): State<AppState>) -> String {
@@ -81,7 +85,7 @@ pub enum SocketExists {
     Fail,
 }
 
-pub async fn run(on_socket_exists: SocketExists, port: u16) {
+pub async fn run(on_socket_exists: SocketExists, port: u16, verbose: bool) {
     let listen_sock_path = Path::new(LISTEN_SOCK_PATH);
     if listen_sock_path.exists() {
         match on_socket_exists {
@@ -130,7 +134,9 @@ pub async fn run(on_socket_exists: SocketExists, port: u16) {
                                 eprintln!("read error: {e}");
                                 return;
                             }
-                            eprintln!("got some input");
+                            if verbose {
+                                eprintln!("{buf}");
+                            }
                             match clops_hooks::HookInput::from_str(&buf) {
                                 Ok(hook) => {
                                     let session_id = hook.session_id().to_string();

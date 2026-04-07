@@ -26,6 +26,9 @@ enum Command {
         /// HTTP server port.
         #[arg(short = 'p', long = "port", default_value_t = DEFAULT_PORT)]
         port: u16,
+        /// Print full event payloads.
+        #[arg(short = 'v')]
+        verbose: bool,
     },
     /// List active session IDs.
     List {
@@ -59,7 +62,7 @@ async fn main() {
 
     match cli.command {
         Command::Notify {} => command::notify::run(),
-        Command::Listen { on_conflict, port } => command::listen::run(on_conflict, port).await,
+        Command::Listen { on_conflict, port, verbose } => command::listen::run(on_conflict, port, verbose).await,
         Command::List { port } => command::list::run(port),
         Command::Remove { session_id, port } => command::remove::run(port, &session_id),
         Command::Install { claude_settings } => command::install::run(&claude_settings),

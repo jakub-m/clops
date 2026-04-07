@@ -29,7 +29,7 @@ impl Formatter {
             .map(|(id, entries)| {
                 let short_id = &id[..id.len().min(8)];
                 let icons = self.recent_icons(entries);
-                format!("{short_id}: {icons}")
+                format!("{short_id}: {icons} | bash=clops param1=remove param2={id} terminal=false refresh=true")
             })
             .collect();
 
