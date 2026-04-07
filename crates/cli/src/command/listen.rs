@@ -28,8 +28,6 @@ struct AppState {
 // TODO move SOCKPATH to settings
 const LISTEN_SOCK_PATH: &str = "/tmp/clops_listen.sock";
 
-const XBAR_TAIL: usize = 10;
-
 const XBAR_FILTERS: &[xbar::EventFilter] = &[
     // xbar::EventFilter::new("UserPromptSubmit", "U"),
     // xbar::EventFilter::new("PreToolUse", "t"),
@@ -101,7 +99,7 @@ pub async fn run(on_socket_exists: SocketExists, port: u16, verbose: bool) {
 
     let state = AppState {
         sessions: Arc::new(Mutex::new(SessionMap::default())),
-        xbar_formatter: xbar::Formatter::new(XBAR_FILTERS, XBAR_TAIL),
+        xbar_formatter: xbar::Formatter::new(XBAR_FILTERS),
     };
 
     let app = Router::new()

@@ -17,53 +17,42 @@ impl EventFilter {
 #[derive(Clone)]
 pub struct Formatter {
     filters: &'static [EventFilter],
-    /// How many icons per session to show.
-    tail: usize,
 }
 
 impl Formatter {
-    pub fn new(filters: &'static [EventFilter], tail: usize) -> Self {
-        Self { filters, tail }
+    pub fn new(filters: &'static [EventFilter]) -> Self {
+        Self { filters }
     }
 
     pub fn format(&self, sessions: &SessionMap) -> String {
-        let session_lines: Vec<String> = sessions
+        let session_lines: Vec<(Option<&'static str>, String)> = sessions
             .iter_sessions()
             .map(|(id, entries)| {
                 let label = last_summary(entries, 10);
-                let tooltip = last_tooltip(entries);
-                let icons = self.recent_icons(entries);
-                format!("{label}: {icons} | tooltip={tooltip} bash=clops param1=remove param2={id} terminal=false refresh=true")
+                let tooltip = escape_xbar(&last_tooltip(entries));
+                let icon = entries.last().and_then(|e| self.icon_for(e.event_name));
+                let icon_str = icon.unwrap_or("");
+                let line = format!("{icon_str} {label} | tooltip={tooltip} bash=clops param1=remove param2={id} terminal=false refresh=true");
+                (icon, line)
             })
             .collect();
 
-        let top_icon = sessions
-            .iter_sessions()
-            .flat_map(|(_, entries)| entries.iter())
-            .filter_map(|e| self.icon_for(e.event_name).map(|icon| (e.timestamp, icon)))
-            .max_by_key(|(ts, _)| *ts)
-            .map(|(_, icon)| icon);
-
-        if session_lines.is_empty() && top_icon.is_none() {
+        if session_lines.is_empty() {
             return String::new();
         }
 
-        let top_icon = top_icon.unwrap_or(icons::CENTRAL_DOT);
+        let top_icon = session_lines
+            .iter()
+            .filter_map(|(icon, _)| *icon)
+            .last()
+            .unwrap_or(icons::CENTRAL_DOT);
+
         let mut out = format!("{top_icon}\n---\n");
-        for line in &session_lines {
+        for (_, line) in &session_lines {
             out.push_str(line);
             out.push('\n');
         }
         out
-    }
-
-    fn recent_icons(&self, entries: &[SessionEntry]) -> String {
-        let matched: Vec<&str> = entries
-            .iter()
-            .filter_map(|e| self.icon_for(e.event_name))
-            .collect();
-        let start = matched.len().saturating_sub(self.tail);
-        matched[start..].join("")
     }
 
     fn icon_for(&self, event_name: &str) -> Option<&'static str> {
@@ -147,6 +136,11 @@ fn tool_input_summary(input: &serde_json::Value) -> String {
         return v.to_string();
     }
     input.to_string()
+}
+
+fn escape_xbar(s: &str) -> String {
+    let escaped = shell_escape::escape(s.into());
+    escaped.replace('|', "/")
 }
 
 fn last_tooltip(entries: &[SessionEntry]) -> String {
