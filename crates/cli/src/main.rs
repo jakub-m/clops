@@ -4,6 +4,8 @@ use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
 
+const DEFAULT_PORT: u16 = 8009;
+
 #[derive(Parser)]
 #[command(name = "clops")]
 #[command(about = "clops cli showing what's up with claude.")]
@@ -22,13 +24,13 @@ enum Command {
         #[arg(short = 'S', value_enum, default_value_t = command::listen::SocketExists::Fail)]
         on_conflict: command::listen::SocketExists,
         /// HTTP server port.
-        #[arg(short = 'p', long = "port", default_value_t = 8009)]
+        #[arg(short = 'p', long = "port", default_value_t = DEFAULT_PORT)]
         port: u16,
     },
     /// List active session IDs.
     List {
         /// HTTP server port.
-        #[arg(short = 'p', long = "port", default_value_t = 8009)]
+        #[arg(short = 'p', long = "port", default_value_t = DEFAULT_PORT)]
         port: u16,
     },
     /// Remove a session by ID.
@@ -36,7 +38,7 @@ enum Command {
         /// Session ID to remove.
         session_id: String,
         /// HTTP server port.
-        #[arg(short = 'p', long = "port", default_value_t = 8009)]
+        #[arg(short = 'p', long = "port", default_value_t = DEFAULT_PORT)]
         port: u16,
     },
     /// Install clops notify hook into Claude settings for all known hook events.
