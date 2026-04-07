@@ -12,6 +12,7 @@ use clap::ValueEnum;
 use tokio::io::AsyncReadExt;
 use tokio::net::{TcpListener, UnixListener};
 
+use super::icons;
 use super::session_state::{SessionEntry, SessionMap};
 use super::xbar;
 
@@ -29,22 +30,17 @@ const LISTEN_SOCK_PATH: &str = "/tmp/clops_listen.sock";
 
 const XBAR_TAIL: usize = 10;
 
-const STOP_ICON: &str = "\u{1F6D1}";
-const RADIOACTIVE_ICON: &str = "\u{2622}\u{FE0F}";
-const WARNING_ICON: &str = "\u{26A0}\u{FE0F}";
-const CUSTOMS_ICON: &str = "\u{1F6C3}";
-
 const XBAR_FILTERS: &[xbar::EventFilter] = &[
     // xbar::EventFilter::new("UserPromptSubmit", "U"),
     // xbar::EventFilter::new("PreToolUse", "t"),
-    xbar::EventFilter::new("PermissionRequest", RADIOACTIVE_ICON),
+    xbar::EventFilter::new("PermissionRequest", icons::RADIOACTIVE),
     // xbar::EventFilter::new("PermissionDenied", "D"),
     // xbar::EventFilter::new("PostToolUse", "T"),
     // xbar::EventFilter::new("PostToolUseFailure", "!"),
-    xbar::EventFilter::new("Notification", WARNING_ICON),
+    xbar::EventFilter::new("Notification", icons::WARNING),
     // xbar::EventFilter::new("SubagentStart", "a"),
     // xbar::EventFilter::new("SubagentStop", "x"),
-    xbar::EventFilter::new("Stop", CUSTOMS_ICON),
+    xbar::EventFilter::new("Stop", icons::CUSTOMS),
     // xbar::EventFilter::new("TeammateIdle", "I"),
     // xbar::EventFilter::new("TaskCompleted", "C"),
     // xbar::EventFilter::new("ConfigChange", "c"),

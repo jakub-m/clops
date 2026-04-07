@@ -1,5 +1,6 @@
 use clops_hooks::HookInput;
 
+use super::icons;
 use super::session_state::{SessionEntry, SessionMap};
 
 pub struct EventFilter {
@@ -47,7 +48,7 @@ impl Formatter {
             return String::new();
         }
 
-        let top_icon = top_icon.unwrap_or("?");
+        let top_icon = top_icon.unwrap_or(icons::CENTRAL_DOT);
         let mut out = format!("{top_icon}\n---\n");
         for line in &session_lines {
             out.push_str(line);

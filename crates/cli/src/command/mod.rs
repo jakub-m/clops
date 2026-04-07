@@ -1,3 +1,4 @@
+pub mod icons;
 pub mod install;
 pub mod list;
 pub mod listen;
