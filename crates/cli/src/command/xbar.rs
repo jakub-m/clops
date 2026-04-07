@@ -40,9 +40,17 @@ impl Formatter {
             .flat_map(|(_, entries)| entries.iter())
             .filter_map(|e| self.icon_for(e.event_name).map(|icon| (e.timestamp, icon)))
             .max_by_key(|(ts, _)| *ts)
-            .map(|(_, icon)| icon)
-            .unwrap_or("-");
+            .map(|(_, icon)| icon);
 
+        let top_icon = if let Some(icon) = top_icon {
+            icon
+        } else {
+            if session_lines.is_empty() {
+                ""
+            } else {
+                "?"
+            }
+        };
         let mut out = format!("{top_icon}\n---\n");
         for line in &session_lines {
             out.push_str(line);
