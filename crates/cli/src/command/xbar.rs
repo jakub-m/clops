@@ -1,9 +1,10 @@
 use super::session_state::{SessionEntry, SessionMap};
 
+#[derive(Clone)]
 pub struct Formatter;
 
 impl Formatter {
-    pub fn format(sessions: &SessionMap) -> String {
+    pub fn format(&self, sessions: &SessionMap) -> String {
         let statuses: Vec<String> = sessions
             .iter_sessions()
             .map(|(_id, entries)| session_status(entries))

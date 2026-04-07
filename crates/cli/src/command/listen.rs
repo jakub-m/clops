@@ -17,11 +17,17 @@ use super::xbar;
 // TODO this is contention, make it lock-less.
 type Sessions = Arc<Mutex<SessionMap>>;
 
+#[derive(Clone)]
+struct AppState {
+    sessions: Sessions,
+    xbar_formatter: xbar::Formatter,
+}
+
 // TODO move SOCKPATH to settings
 const LISTEN_SOCK_PATH: &str = "/tmp/clops_listen.sock";
 
-async fn handle_xbar(State(sessions): State<Sessions>) -> String {
-    xbar::Formatter::format(&sessions.lock().unwrap())
+async fn handle_xbar(State(state): State<AppState>) -> String {
+    state.xbar_formatter.format(&state.sessions.lock().unwrap())
 }
 
 #[derive(Clone, ValueEnum)]
@@ -49,11 +55,14 @@ pub async fn run(on_socket_exists: SocketExists, port: u16) {
     let sock_listener = UnixListener::bind(LISTEN_SOCK_PATH).expect("failed to bind socket");
     eprintln!("listening on {LISTEN_SOCK_PATH}");
 
-    let sessions: Sessions = Arc::new(Mutex::new(SessionMap::default()));
+    let state = AppState {
+        sessions: Arc::new(Mutex::new(SessionMap::default())),
+        xbar_formatter: xbar::Formatter,
+    };
 
     let app = Router::new()
         .route("/xbar", get(handle_xbar))
-        .with_state(sessions.clone());
+        .with_state(state.clone());
     let addr = SocketAddr::from(([127, 0, 0, 1], port));
     let tcp_listener = TcpListener::bind(addr)
         .await
@@ -69,7 +78,7 @@ pub async fn run(on_socket_exists: SocketExists, port: u16) {
                 match result {
                     Ok((mut stream, _addr)) => {
                         eprintln!("accepted sock listener");
-                        let sessions = sessions.clone();
+                        let sessions = state.sessions.clone();
                         tokio::spawn(async move {
                             let mut buf = String::new();
                             if let Err(e) = stream.read_to_string(&mut buf).await {
