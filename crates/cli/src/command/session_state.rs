@@ -5,6 +5,7 @@ use chrono::{DateTime, Utc};
 pub struct SessionEntry {
     pub event_name: &'static str,
     pub timestamp: DateTime<Utc>,
+    pub summary: String,
 }
 
 #[derive(Default)]

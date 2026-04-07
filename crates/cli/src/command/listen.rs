@@ -141,6 +141,7 @@ pub async fn run(on_socket_exists: SocketExists, port: u16, verbose: bool) {
                                 Ok(hook) => {
                                     let session_id = hook.session_id().to_string();
                                     let event_name = hook.event_name();
+                                    let summary = xbar::summarize(&hook);
                                     eprintln!("{session_id}: {event_name}");
                                     let mut map = sessions.lock().unwrap();
                                     if matches!(hook, clops_hooks::HookInput::SessionEnd(_)) {
@@ -149,6 +150,7 @@ pub async fn run(on_socket_exists: SocketExists, port: u16, verbose: bool) {
                                         map.push_entry(session_id, SessionEntry {
                                             event_name,
                                             timestamp: Utc::now(),
+                                            summary,
                                         });
                                     }
                                 }

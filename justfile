@@ -11,7 +11,7 @@ install:
     cargo install --path crates/cli
 
 listen:
-  cargo run -- listen
+  cargo run -- listen -v
 
 notify: _send-notify xbar
 
