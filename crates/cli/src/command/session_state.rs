@@ -21,37 +21,7 @@ impl SessionMap {
         self.inner.entry(session_id).or_default().push(entry);
     }
 
-    pub fn format_xbar(&self) -> String {
-        if self.inner.is_empty() {
-            return String::new();
-        }
-        let statuses: Vec<String> = self.inner.values().map(|entries| session_xbar_status(entries)).collect();
-        statuses.join(" ")
+    pub fn iter_sessions(&self) -> impl Iterator<Item = (&String, &Vec<SessionEntry>)> {
+        self.inner.iter()
     }
-}
-
-fn session_xbar_status(entries: &[SessionEntry]) -> String {
-    let last_event = entries.last().map(|e| e.event_name).unwrap_or("");
-
-    let base = match last_event {
-        "Stop" => 'S',
-        "PermissionRequest" => 'P',
-        _ => '_',
-    };
-
-    let mut status = String::new();
-    status.push(base);
-
-    if last_event == "Notification" {
-        status.push('N');
-    }
-
-    let starts = entries.iter().filter(|e| e.event_name == "SubagentStart").count();
-    let stops = entries.iter().filter(|e| e.event_name == "SubagentStop").count();
-    let active = starts.saturating_sub(stops);
-    for _ in 0..active {
-        status.push('A');
-    }
-
-    status
 }

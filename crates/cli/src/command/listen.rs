@@ -12,6 +12,7 @@ use tokio::io::AsyncReadExt;
 use tokio::net::{TcpListener, UnixListener};
 
 use super::session_state::{SessionEntry, SessionMap};
+use super::xbar;
 
 // TODO this is contention, make it lock-less.
 type Sessions = Arc<Mutex<SessionMap>>;
@@ -20,7 +21,7 @@ type Sessions = Arc<Mutex<SessionMap>>;
 const LISTEN_SOCK_PATH: &str = "/tmp/clops_listen.sock";
 
 async fn handle_xbar(State(sessions): State<Sessions>) -> String {
-    sessions.lock().unwrap().format_xbar()
+    xbar::Formatter::format(&sessions.lock().unwrap())
 }
 
 #[derive(Clone, ValueEnum)]
