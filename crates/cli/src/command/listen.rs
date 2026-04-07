@@ -27,6 +27,27 @@ struct AppState {
 // TODO move SOCKPATH to settings
 const LISTEN_SOCK_PATH: &str = "/tmp/clops_listen.sock";
 
+const XBAR_TAIL: usize = 10;
+
+const XBAR_ICONS: &[(&str, &str)] = &[
+    ("UserPromptSubmit", "U"),
+    ("PreToolUse", "t"),
+    ("PermissionRequest", "P"),
+    ("PermissionDenied", "D"),
+    ("PostToolUse", "T"),
+    ("PostToolUseFailure", "!"),
+    ("Notification", "N"),
+    ("SubagentStart", "a"),
+    ("SubagentStop", "x"),
+    ("Stop", "S"),
+    ("TeammateIdle", "I"),
+    ("TaskCompleted", "C"),
+    ("ConfigChange", "c"),
+    ("WorktreeCreate", "w"),
+    ("WorktreeRemove", "r"),
+    ("PreCompact", "z"),
+];
+
 async fn handle_xbar(State(state): State<AppState>) -> String {
     state.xbar_formatter.format(&state.sessions.lock().unwrap())
 }
@@ -79,7 +100,7 @@ pub async fn run(on_socket_exists: SocketExists, port: u16) {
 
     let state = AppState {
         sessions: Arc::new(Mutex::new(SessionMap::default())),
-        xbar_formatter: xbar::Formatter::new(vec!["ToolUse", "PermissionRequest"]),
+        xbar_formatter: xbar::Formatter::new(XBAR_ICONS, XBAR_TAIL),
     };
 
     let app = Router::new()

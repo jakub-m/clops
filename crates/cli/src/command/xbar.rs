@@ -2,12 +2,13 @@ use super::session_state::{SessionEntry, SessionMap};
 
 #[derive(Clone)]
 pub struct Formatter {
-    count_events: Vec<&'static str>,
+    icons: &'static [(&'static str, &'static str)],
+    tail: usize,
 }
 
 impl Formatter {
-    pub fn new(count_events: Vec<&'static str>) -> Self {
-        Self { count_events }
+    pub fn new(icons: &'static [(&'static str, &'static str)], tail: usize) -> Self {
+        Self { icons, tail }
     }
 
     pub fn format(&self, sessions: &SessionMap) -> String {
@@ -15,8 +16,8 @@ impl Formatter {
             .iter_sessions()
             .map(|(id, entries)| {
                 let short_id = &id[..id.len().min(8)];
-                let count = self.count_matching(entries);
-                format!("{short_id}: {count}")
+                let icons = self.recent_icons(entries);
+                format!("{short_id}: {icons}")
             })
             .collect();
 
@@ -29,10 +30,19 @@ impl Formatter {
         out
     }
 
-    fn count_matching(&self, entries: &[SessionEntry]) -> usize {
-        entries
+    fn recent_icons(&self, entries: &[SessionEntry]) -> String {
+        let matched: Vec<&str> = entries
             .iter()
-            .filter(|e| self.count_events.contains(&e.event_name))
-            .count()
+            .filter_map(|e| self.icon_for(e.event_name))
+            .collect();
+        let start = matched.len().saturating_sub(self.tail);
+        matched[start..].join("")
+    }
+
+    fn icon_for(&self, event_name: &str) -> Option<&'static str> {
+        self.icons
+            .iter()
+            .find(|(name, _)| *name == event_name)
+            .map(|(_, icon)| *icon)
     }
 }
