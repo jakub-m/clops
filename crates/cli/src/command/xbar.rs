@@ -1,14 +1,26 @@
 use super::session_state::{SessionEntry, SessionMap};
 
+pub struct EventFilter {
+    event_name: &'static str,
+    icon: &'static str,
+}
+
+impl EventFilter {
+    pub const fn new(event_name: &'static str, icon: &'static str) -> Self {
+        Self { event_name, icon }
+    }
+}
+
 #[derive(Clone)]
 pub struct Formatter {
-    icons: &'static [(&'static str, &'static str)],
+    filters: &'static [EventFilter],
+    /// How many icons per session to show.
     tail: usize,
 }
 
 impl Formatter {
-    pub fn new(icons: &'static [(&'static str, &'static str)], tail: usize) -> Self {
-        Self { icons, tail }
+    pub fn new(filters: &'static [EventFilter], tail: usize) -> Self {
+        Self { filters, tail }
     }
 
     pub fn format(&self, sessions: &SessionMap) -> String {
@@ -21,8 +33,14 @@ impl Formatter {
             })
             .collect();
 
-        let total = session_lines.len();
-        let mut out = format!("{total}\n---\n");
+        let top_icon = sessions
+            .iter_sessions()
+            .flat_map(|(_, entries)| entries.last())
+            .max_by_key(|e| e.timestamp)
+            .and_then(|e| self.icon_for(e.event_name))
+            .unwrap_or("-");
+
+        let mut out = format!("{top_icon}\n---\n");
         for line in &session_lines {
             out.push_str(line);
             out.push('\n');
@@ -40,9 +58,9 @@ impl Formatter {
     }
 
     fn icon_for(&self, event_name: &str) -> Option<&'static str> {
-        self.icons
+        self.filters
             .iter()
-            .find(|(name, _)| *name == event_name)
-            .map(|(_, icon)| *icon)
+            .find(|f| f.event_name == event_name)
+            .map(|f| f.icon)
     }
 }

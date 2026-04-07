@@ -13,8 +13,11 @@ install:
 listen:
   cargo run -- listen
 
-notify:
-  cargo run -- notify
+notify: _send-notify xbar
+
+[private]
+_send-notify:
+  echo '{"hook_event_name":"PermissionRequest","session_id":"deadbeef-1234-5678-9abc-def012345678","transcript_path":"/tmp/fake","cwd":"/tmp","tool_name":"Bash","tool_input":{}}' | cargo run -- notify
 
 xbar:
   curl http://127.0.0.1:8009/xbar

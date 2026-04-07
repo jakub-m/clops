@@ -29,23 +29,23 @@ const LISTEN_SOCK_PATH: &str = "/tmp/clops_listen.sock";
 
 const XBAR_TAIL: usize = 10;
 
-const XBAR_ICONS: &[(&str, &str)] = &[
-    ("UserPromptSubmit", "U"),
-    ("PreToolUse", "t"),
-    ("PermissionRequest", "P"),
-    ("PermissionDenied", "D"),
-    ("PostToolUse", "T"),
-    ("PostToolUseFailure", "!"),
-    ("Notification", "N"),
-    ("SubagentStart", "a"),
-    ("SubagentStop", "x"),
-    ("Stop", "S"),
-    ("TeammateIdle", "I"),
-    ("TaskCompleted", "C"),
-    ("ConfigChange", "c"),
-    ("WorktreeCreate", "w"),
-    ("WorktreeRemove", "r"),
-    ("PreCompact", "z"),
+const XBAR_FILTERS: &[xbar::EventFilter] = &[
+    xbar::EventFilter::new("UserPromptSubmit", "U"),
+    xbar::EventFilter::new("PreToolUse", "t"),
+    xbar::EventFilter::new("PermissionRequest", "P"),
+    xbar::EventFilter::new("PermissionDenied", "D"),
+    xbar::EventFilter::new("PostToolUse", "T"),
+    xbar::EventFilter::new("PostToolUseFailure", "!"),
+    xbar::EventFilter::new("Notification", "N"),
+    xbar::EventFilter::new("SubagentStart", "a"),
+    xbar::EventFilter::new("SubagentStop", "x"),
+    xbar::EventFilter::new("Stop", "S"),
+    xbar::EventFilter::new("TeammateIdle", "I"),
+    xbar::EventFilter::new("TaskCompleted", "C"),
+    xbar::EventFilter::new("ConfigChange", "c"),
+    xbar::EventFilter::new("WorktreeCreate", "w"),
+    xbar::EventFilter::new("WorktreeRemove", "r"),
+    xbar::EventFilter::new("PreCompact", "z"),
 ];
 
 async fn handle_xbar(State(state): State<AppState>) -> String {
@@ -100,7 +100,7 @@ pub async fn run(on_socket_exists: SocketExists, port: u16) {
 
     let state = AppState {
         sessions: Arc::new(Mutex::new(SessionMap::default())),
-        xbar_formatter: xbar::Formatter::new(XBAR_ICONS, XBAR_TAIL),
+        xbar_formatter: xbar::Formatter::new(XBAR_FILTERS, XBAR_TAIL),
     };
 
     let app = Router::new()
