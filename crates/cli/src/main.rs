@@ -20,9 +20,9 @@ enum Command {
     Notify {},
     /// Listen on incoming messages.
     Listen {
-        /// What to do if socket already exists.
-        #[arg(short = 'S', value_enum, default_value_t = command::listen::SocketExists::Fail)]
-        on_conflict: command::listen::SocketExists,
+        /// Remove existing socket if present instead of failing.
+        #[arg(short = 'S', long = "force-socket")]
+        force_socket: bool,
         /// HTTP server port.
         #[arg(short = 'p', long = "port", default_value_t = DEFAULT_PORT)]
         port: u16,
@@ -62,7 +62,7 @@ async fn main() {
 
     match cli.command {
         Command::Notify {} => command::notify::run(),
-        Command::Listen { on_conflict, port, verbose } => command::listen::run(on_conflict, port, verbose).await,
+        Command::Listen { force_socket, port, verbose } => command::listen::run(force_socket, port, verbose).await,
         Command::List { port } => command::list::run(port),
         Command::Remove { session_id, port } => command::remove::run(port, &session_id),
         Command::Install { claude_settings } => command::install::run(&claude_settings),

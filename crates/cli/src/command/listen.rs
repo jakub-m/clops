@@ -8,7 +8,6 @@ use axum::extract::{Path as AxumPath, State};
 use axum::http::StatusCode;
 use axum::routing::{delete, get};
 use chrono::Utc;
-use clap::ValueEnum;
 use tokio::io::AsyncReadExt;
 use tokio::net::{TcpListener, UnixListener};
 
@@ -78,25 +77,14 @@ async fn handle_remove(
     }
 }
 
-#[derive(Clone, ValueEnum)]
-pub enum SocketExists {
-    /// Replace socket.
-    Replace,
-    /// Exit with error.
-    Fail,
-}
-
-pub async fn run(on_socket_exists: SocketExists, port: u16, verbose: bool) {
+pub async fn run(force_socket: bool, port: u16, verbose: bool) {
     let listen_sock_path = Path::new(LISTEN_SOCK_PATH);
     if listen_sock_path.exists() {
-        match on_socket_exists {
-            SocketExists::Replace => {
-                std::fs::remove_file(listen_sock_path).expect("failed to remove stale socket");
-            }
-            SocketExists::Fail => {
-                eprintln!("socket already exists: {LISTEN_SOCK_PATH}");
-                process::exit(1);
-            }
+        if force_socket {
+            std::fs::remove_file(listen_sock_path).expect("failed to remove stale socket");
+        } else {
+            eprintln!("socket already exists: {LISTEN_SOCK_PATH}");
+            process::exit(1);
         }
     }
 
