@@ -53,11 +53,17 @@ async fn handle_xbar(State(state): State<AppState>) -> String {
 
 async fn handle_list(State(state): State<AppState>) -> String {
     let sessions = state.sessions.lock().unwrap();
-    let ids = sessions.session_ids();
-    if ids.is_empty() {
-        return String::new();
+    let mut out = String::new();
+    for (session_id, entries) in sessions.iter_sessions() {
+        out.push_str(session_id);
+        out.push('\n');
+        for entry in entries {
+            out.push_str("  ");
+            out.push_str(&serde_json::to_string(entry).unwrap_or_default());
+            out.push('\n');
+        }
     }
-    ids.join("\n") + "\n"
+    out
 }
 
 async fn handle_remove(
@@ -99,7 +105,7 @@ pub async fn run(on_socket_exists: SocketExists, port: u16, verbose: bool) {
 
     let state = AppState {
         sessions: Arc::new(Mutex::new(SessionMap::default())),
-        xbar_formatter: xbar::Formatter::new(XBAR_FILTERS),
+        xbar_formatter: xbar::Formatter::new(XBAR_FILTERS, 200),
     };
 
     let app = Router::new()

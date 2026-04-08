@@ -9,6 +9,7 @@ build:
 
 install:
     cargo install --path crates/cli
+    -kill $(cat ~/.clops.pid)
 
 listen:
   cargo run -- listen -v

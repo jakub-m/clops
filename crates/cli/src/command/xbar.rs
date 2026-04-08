@@ -17,11 +17,12 @@ impl EventFilter {
 #[derive(Clone)]
 pub struct Formatter {
     filters: &'static [EventFilter],
+    tooltip_max_len: usize,
 }
 
 impl Formatter {
-    pub fn new(filters: &'static [EventFilter]) -> Self {
-        Self { filters }
+    pub fn new(filters: &'static [EventFilter], tooltip_max_len: usize) -> Self {
+        Self { filters, tooltip_max_len }
     }
 
     pub fn format(&self, sessions: &SessionMap) -> String {
@@ -29,7 +30,7 @@ impl Formatter {
             .iter_sessions()
             .map(|(id, entries)| {
                 let label = last_summary(entries, 10);
-                let tooltip = escape_xbar(&last_tooltip(entries));
+                let tooltip = escape_xbar(&last_tooltip(entries, self.tooltip_max_len));
                 let icon = entries.last().and_then(|e| self.icon_for(e.event_name));
                 let icon_str = icon.unwrap_or("");
                 let line = format!("{icon_str} {label} | tooltip={tooltip} bash=clops param1=remove param2={id} terminal=false refresh=true");
@@ -139,18 +140,26 @@ fn tool_input_summary(input: &serde_json::Value) -> String {
 }
 
 fn escape_xbar(s: &str) -> String {
-    let escaped = shell_escape::escape(s.into());
+    // xbar parses output line-by-line, so literal newlines inside a tooltip value
+    // would be interpreted as new menu items instead of tooltip content
+    let flattened = s.replace('\n', "\\n");
+    let escaped = shell_escape::escape(flattened.as_str().into());
     escaped.replace('|', "/")
 }
 
-fn last_tooltip(entries: &[SessionEntry]) -> String {
-    entries
+fn last_tooltip(entries: &[SessionEntry], max_len: usize) -> String {
+    let s = entries
         .iter()
         .rev()
         .map(|e| e.tooltip.as_str())
         .find(|s| !s.is_empty())
-        .unwrap_or("?")
-        .to_string()
+        .unwrap_or("?");
+    if s.len() <= max_len {
+        s.to_string()
+    } else {
+        let end = s.char_indices().nth(max_len).map(|(i, _)| i).unwrap_or(s.len());
+        format!("{}..", &s[..end])
+    }
 }
 
 fn last_summary(entries: &[SessionEntry], max_len: usize) -> String {
