@@ -21,14 +21,8 @@ impl SessionMap {
         self.inner.remove(session_id).is_some()
     }
 
-    /// Removes sessions whose most recent event is older than `min_age`.
-    /// Sessions with a recent event are skipped to avoid racing with a click
-    /// that arrives while a new hook is being processed.
-    pub fn clear_older_than(&mut self, min_age: chrono::Duration) {
-        let cutoff = chrono::Utc::now() - min_age;
-        self.inner.retain(|_, entries| {
-            entries.last().map(|e| e.timestamp > cutoff).unwrap_or(false)
-        });
+    pub fn clear(&mut self) {
+        self.inner.clear();
     }
 
     pub fn push_entry(&mut self, session_id: String, entry: SessionEntry) {

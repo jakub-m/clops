@@ -78,7 +78,7 @@ async fn handle_remove(
 }
 
 async fn handle_clear(State(state): State<AppState>) -> StatusCode {
-    state.sessions.lock().unwrap().clear_older_than(chrono::Duration::seconds(30));
+    state.sessions.lock().unwrap().clear();
     StatusCode::OK
 }
 
