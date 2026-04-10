@@ -164,11 +164,14 @@ fn last_tooltip(entries: &[SessionEntry], max_len: usize) -> String {
 }
 
 fn last_summary(entries: &[SessionEntry], max_len: usize) -> String {
+    // User prompts best describe what a session is about; fall back to any summary if none exist yet
     let s = entries
         .iter()
         .rev()
+        .filter(|e| e.event_name == "UserPromptSubmit")
         .map(|e| e.summary.as_str())
         .find(|s| !s.is_empty())
+        .or_else(|| entries.iter().rev().map(|e| e.summary.as_str()).find(|s| !s.is_empty()))
         .unwrap_or("?");
     if s.len() <= max_len {
         s.to_string()
