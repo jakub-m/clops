@@ -219,7 +219,7 @@ pub struct SubagentStopInput {
     pub agent_id: String,
     pub agent_type: String,
     pub agent_transcript_path: String,
-    pub last_assistant_message: String,
+    pub last_assistant_message: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -227,7 +227,7 @@ pub struct StopInput {
     #[serde(flatten)]
     pub common: CommonFields,
     pub stop_hook_active: bool,
-    pub last_assistant_message: String,
+    pub last_assistant_message: Option<String>,
     pub stop_reason: Option<String>,
 }
 
