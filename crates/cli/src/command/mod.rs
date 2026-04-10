@@ -1,3 +1,4 @@
+pub mod clear;
 pub mod icons;
 pub mod install;
 pub mod list;

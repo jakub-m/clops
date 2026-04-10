@@ -77,6 +77,11 @@ async fn handle_remove(
     }
 }
 
+async fn handle_clear(State(state): State<AppState>) -> StatusCode {
+    state.sessions.lock().unwrap().clear_older_than(chrono::Duration::seconds(30));
+    StatusCode::OK
+}
+
 pub async fn run(force_socket: bool, port: u16, verbose: bool) {
     let listen_sock_path = Path::new(LISTEN_SOCK_PATH);
     if listen_sock_path.exists() {
@@ -98,7 +103,7 @@ pub async fn run(force_socket: bool, port: u16, verbose: bool) {
 
     let app = Router::new()
         .route("/xbar", get(handle_xbar))
-        .route("/sessions", get(handle_list))
+        .route("/sessions", get(handle_list).delete(handle_clear))
         .route("/sessions/{session_id}", delete(handle_remove))
         .with_state(state.clone());
     let addr = SocketAddr::from(([127, 0, 0, 1], port));

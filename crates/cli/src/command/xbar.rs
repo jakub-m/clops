@@ -49,6 +49,7 @@ impl Formatter {
             .unwrap_or(icons::CENTRAL_DOT);
 
         let mut out = format!("{top_icon}\n---\n");
+        out.push_str("Clear all | bash=clops param1=clear terminal=false refresh=true\n");
         for (_, line) in &session_lines {
             out.push_str(line);
             out.push('\n');
